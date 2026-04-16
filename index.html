@@ -1,0 +1,884 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+<title>Giá Vàng & Bạc – giavang.sgpho.com</title>
+
+<link rel="icon" href="#" type="image/x-icon">
+<link href="https://fonts.googleapis.com/css2?family=Roboto:wght@300;400;500;700;900&display=swap" rel="stylesheet"/>
+<style>
+/* ── RESET & BASE ── */
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --ink:#0a0804;
+  --paper:#faf6ef;
+  --cream:#f0e9d8;
+  --gold:#b8860b;
+  --gold-bright:#d4a017;
+  --gold-pale:#f5e6a3;
+  --gold-deep:#7a5500;
+  --silver:#7a8fa6;
+  --silver-bright:#a8bfd0;
+  --silver-deep:#3a5068;
+  --silver-pale:#e8f0f7;
+  --green:#1a6e35;
+  --red:#a01a1a;
+  --up:#e8f5ec;
+  --down:#fdeaea;
+  --border:#d6c9a8;
+  --border-silver:#b8cdd8;
+  --shadow:rgba(100,70,0,.12);
+  --shadow-silver:rgba(58,80,104,.1);
+}
+html{scroll-behavior:smooth}
+body{
+  background:var(--paper);
+  color:var(--ink);
+  font-family:'Roboto', Helvetica, Arial, sans-serif;
+  font-weight:400;
+  min-height:100vh;
+  overflow-x:hidden;
+  position:relative;
+}
+body::before{
+  content:'';position:fixed;inset:0;pointer-events:none;z-index:0;
+  background-image:
+    repeating-linear-gradient(0deg,transparent,transparent 28px,rgba(180,150,80,.04) 28px,rgba(180,150,80,.04) 29px),
+    repeating-linear-gradient(90deg,transparent,transparent 28px,rgba(180,150,80,.03) 28px,rgba(180,150,80,.03) 29px);
+}
+
+/* ── TOP STRIP – dual tone gold + silver ── */
+.top-strip{
+  position:relative;z-index:1;
+  height:5px;
+  background:linear-gradient(90deg,
+    var(--gold-deep) 0%,
+    var(--gold-bright) 25%,
+    var(--gold-pale) 45%,
+    var(--silver-bright) 55%,
+    var(--silver) 75%,
+    var(--silver-deep) 100%);
+}
+
+/* ── HEADER ── */
+header{
+  position:relative;z-index:1;
+  text-align:center;
+  padding:52px 24px 42px;
+  border-bottom:1px solid var(--border);
+  background:linear-gradient(180deg,rgba(212,160,23,.05) 0%,transparent 100%);
+}
+.masthead-date{
+  font-size:.62rem;letter-spacing:.35em;text-transform:uppercase;
+  color:var(--gold);font-family:'Roboto',sans-serif;font-weight:500;
+  margin-bottom:14px;
+}
+h1{
+  font-family:Helvetica, Arial, 'Roboto', sans-serif;
+  font-size:clamp(1.9rem,5vw,3.4rem);
+  font-weight:700;
+  letter-spacing:.03em;
+  color:var(--ink);
+  line-height:1.1;
+}
+h1 em{
+  display:block;
+  font-style:normal;
+  font-size:clamp(1rem,2.5vw,1.6rem);
+  font-weight:300;
+  letter-spacing:.12em;
+  color:var(--gold);
+  margin-top:6px;
+}
+.header-rule{
+  display:flex;align-items:center;justify-content:center;gap:12px;
+  margin:20px auto 0;max-width:320px;
+}
+.header-rule span{flex:1;height:1px;}
+.header-rule .r-gold{background:var(--border);}
+.header-rule .r-silver{background:var(--border-silver);}
+.header-rule svg{fill:var(--gold);width:18px;height:18px;flex-shrink:0;}
+.header-rule .ico-silver{fill:var(--silver);}
+
+/* ── STATUS BAR ── */
+.status-bar{
+  position:relative;z-index:1;
+  display:flex;flex-wrap:wrap;align-items:center;justify-content:center;
+  gap:8px 24px;padding:10px 24px;
+  background:var(--cream);
+  border-bottom:1px solid var(--border);
+  font-size:.68rem;letter-spacing:.14em;text-transform:uppercase;color:#666;
+}
+.live-dot{
+  width:7px;height:7px;border-radius:50%;background:var(--green);
+  animation:livepulse 2s ease infinite;flex-shrink:0;
+}
+@keyframes livepulse{
+  0%,100%{box-shadow:0 0 0 0 rgba(26,110,53,.4)}
+  50%{box-shadow:0 0 0 6px rgba(26,110,53,0)}
+}
+.live-dot.stale{background:#aaa;animation:none;}
+#ts{color:var(--gold-deep);font-weight:700;}
+#cd{
+  display:inline-block;min-width:26px;text-align:center;
+  font-weight:700;color:var(--gold-deep);
+  font-variant-numeric:tabular-nums;
+}
+.refresh-btn{
+  background:none;border:1px solid var(--border);border-radius:4px;
+  padding:4px 12px;cursor:pointer;font-family:'Roboto',sans-serif;
+  font-size:.62rem;letter-spacing:.14em;text-transform:uppercase;color:#666;
+  transition:all .2s;
+}
+.refresh-btn:hover{border-color:var(--gold);color:var(--gold);}
+.refresh-btn.spin svg{animation:rotateSvg .5s linear infinite;}
+.refresh-btn svg{width:10px;height:10px;fill:currentColor;vertical-align:middle;margin-right:4px;}
+@keyframes rotateSvg{to{transform:rotate(360deg);}}
+
+/* ── MAIN LAYOUT ── */
+main{
+  position:relative;z-index:1;
+  max-width:1100px;margin:0 auto;
+  padding:40px 20px 64px;
+}
+
+/* ── WORLD GOLD HERO ── */
+.hero-bar{
+  display:grid;grid-template-columns:1fr 1fr;gap:1px;
+  background:var(--border);
+  border:1px solid var(--border);border-radius:8px;overflow:hidden;
+  margin-bottom:44px;
+  box-shadow:0 2px 18px var(--shadow);
+}
+.hero-cell{
+  background:var(--cream);
+  padding:24px 28px;
+  transition:background .2s;
+}
+.hero-cell:hover{background:#ede5ce;}
+.hero-label{
+  font-size:.6rem;letter-spacing:.28em;text-transform:uppercase;
+  color:#777;margin-bottom:8px;display:flex;align-items:center;gap:8px;
+}
+.hero-label::before{content:'';display:block;width:18px;height:1px;background:var(--border);}
+.hero-price{
+  font-family:Helvetica, Arial, 'Roboto', sans-serif;
+  font-size:clamp(1.6rem,3.5vw,2.4rem);
+  font-weight:600;color:var(--gold-deep);letter-spacing:.01em;
+  line-height:1;
+}
+.hero-price sup{font-size:.45em;vertical-align:super;color:#777;margin-left:4px;}
+.hero-change{
+  margin-top:8px;font-size:.8rem;font-weight:500;letter-spacing:.02em;
+}
+.hero-change.up{color:var(--green);}
+.hero-change.down{color:var(--red);}
+.hero-change.flat{color:#888;}
+
+/* ── SECTION HEADER ── */
+.sec-header{
+  display:flex;align-items:center;justify-content:space-between;
+  margin-bottom:14px;
+  border-bottom:2px solid var(--ink);padding-bottom:8px;
+}
+.sec-header.silver-header{border-bottom-color:var(--silver-deep);}
+.sec-header h2{
+  font-family:Helvetica, Arial, 'Roboto', sans-serif;font-size:1rem;font-weight:600;
+  letter-spacing:.06em;text-transform:uppercase;color:var(--ink);
+}
+.sec-header.silver-header h2{color:var(--silver-deep);}
+.sec-header span{
+  font-size:.6rem;letter-spacing:.18em;text-transform:uppercase;color:#777;
+}
+
+/* ── TABLE ── */
+.price-table{
+  width:100%;border-collapse:collapse;
+  margin-bottom:44px;
+}
+.price-table thead tr{border-bottom:1px solid var(--border);}
+.price-table.silver-table thead tr{border-bottom-color:var(--border-silver);}
+
+.price-table thead th{
+  font-size:.58rem;letter-spacing:.22em;text-transform:uppercase;
+  color:#777;font-weight:400;padding:6px 14px 10px;
+  text-align:left;
+}
+.price-table thead th.r{text-align:right;}
+
+.price-table tbody tr{
+  border-bottom:1px solid rgba(214,201,168,.4);
+  transition:background .15s;
+  animation:rowIn .4s ease both;
+}
+.price-table.silver-table tbody tr{border-bottom-color:rgba(184,205,216,.35);}
+.price-table tbody tr:hover{background:rgba(212,160,23,.06);}
+.price-table.silver-table tbody tr:hover{background:rgba(122,143,166,.06);}
+@keyframes rowIn{from{opacity:0;transform:translateX(-6px)}to{opacity:1;transform:none}}
+
+.price-table td{padding:13px 14px;font-size:.86rem;vertical-align:middle;}
+.name-cell{display:flex;align-items:center;gap:10px;}
+.brand-tag{
+  width:32px;height:32px;border-radius:4px;flex-shrink:0;
+  display:flex;align-items:center;justify-content:center;
+  font-family:'Roboto',sans-serif;font-size:.5rem;font-weight:700;
+  letter-spacing:.03em;color:#fff;text-align:center;line-height:1.2;
+}
+.brand-sjc{background:linear-gradient(135deg,#8B0000,#c0392b);}
+.brand-doji{background:linear-gradient(135deg,#1a3a6b,#2980b9);}
+.brand-pnj{background:linear-gradient(135deg,#7a5500,#d4a017);}
+.brand-bt{background:linear-gradient(135deg,#2d4a1e,#4caf50);}
+.brand-other{background:linear-gradient(135deg,#444,#888);}
+.brand-pq{background:linear-gradient(135deg,#3a5068,#7a9fc0);}
+.brand-pq-other{background:linear-gradient(135deg,#555,#8a9aaa);}
+
+.price-name{font-weight:400;color:var(--ink);}
+
+.td-buy,.td-sell{
+  text-align:right;
+  font-family:'Roboto',sans-serif;font-weight:500;
+  font-size:.92rem;letter-spacing:.01em;
+  font-variant-numeric:tabular-nums;
+}
+.td-buy{color:var(--green);}
+.td-sell{color:var(--red);}
+
+.td-chg{
+  text-align:right;
+  font-size:.75rem;font-weight:700;
+  padding-right:18px;
+  font-variant-numeric:tabular-nums;
+  white-space:nowrap;
+}
+.td-chg.up{color:var(--green);}
+.td-chg.down{color:var(--red);}
+.td-chg.flat{color:#999;}
+
+/* Silver section background tint */
+.silver-section{
+  background:linear-gradient(180deg,rgba(122,143,166,.04) 0%,transparent 100%);
+  border-radius:8px;padding:24px 20px;margin:-20px;margin-bottom:24px;
+}
+
+/* Silver status badge */
+.silver-status-bar{
+  display:flex;align-items:center;gap:10px;
+  margin-bottom:18px;
+  font-size:.64rem;letter-spacing:.18em;text-transform:uppercase;color:#888;
+}
+.silver-dot{
+  width:7px;height:7px;border-radius:50%;background:var(--silver);
+  animation:silverpulse 2.5s ease infinite;flex-shrink:0;
+}
+@keyframes silverpulse{
+  0%,100%{box-shadow:0 0 0 0 rgba(122,143,166,.5)}
+  50%{box-shadow:0 0 0 6px rgba(122,143,166,0)}
+}
+.silver-dot.stale{background:#ccc;animation:none;}
+#silver-ts{color:var(--silver-deep);font-weight:700;}
+
+/* row flash on update */
+@keyframes flashGold{0%{background:rgba(212,160,23,.22)}100%{background:transparent}}
+@keyframes flashSilver{0%{background:rgba(122,143,166,.22)}100%{background:transparent}}
+.flash-row{animation:flashGold .9s ease!important;}
+.flash-row-silver{animation:flashSilver .9s ease!important;}
+
+/* ── LOADING/ERROR ── */
+.loader-row td{text-align:center;padding:36px;color:#888;font-size:.82rem;letter-spacing:.1em;}
+.spinner{
+  display:inline-block;width:18px;height:18px;
+  border:2px solid rgba(180,134,11,.2);border-top-color:var(--gold);
+  border-radius:50%;animation:rotateSvg .75s linear infinite;
+  vertical-align:middle;margin-right:8px;
+}
+.spinner.silver-spin{
+  border-color:rgba(122,143,166,.2);border-top-color:var(--silver);
+}
+
+/* ── DIVIDER ── */
+.section-divider{
+  display:flex;align-items:center;gap:16px;
+  margin:48px 0 40px;
+}
+.section-divider span{flex:1;height:1px;}
+.section-divider .d-left{background:linear-gradient(90deg,transparent,var(--border));}
+.section-divider .d-right{background:linear-gradient(90deg,var(--border-silver),transparent);}
+.section-divider .d-center{
+  font-family:'Roboto',sans-serif;font-size:.65rem;letter-spacing:.18em;
+  text-transform:uppercase;color:#888;white-space:nowrap;
+  display:flex;align-items:center;gap:8px;
+}
+
+/* ── UNIT NOTE ── */
+.unit-note{font-size:.64rem;letter-spacing:.14em;text-transform:uppercase;color:#777;margin-bottom:32px;text-align:right;}
+
+/* ── FOOTER ── */
+footer{
+  position:relative;z-index:1;
+  text-align:center;
+  padding:16px 24px 32px;
+  border-top:1px solid var(--border);
+  font-size:.62rem;letter-spacing:.18em;text-transform:uppercase;color:#999;
+}
+footer a{color:var(--gold);text-decoration:none;}
+footer a:hover{text-decoration:underline;}
+.footer-silver-link{color:var(--silver)!important;}
+
+/* ════════════════════════════════
+   RESPONSIVE — Desktop / Tablet / Mobile
+   ════════════════════════════════ */
+
+/* ── Desktop lớn (≥1100px): giữ nguyên, đã tối ưu ── */
+
+/* ── Tablet (768px – 1099px) ── */
+@media(max-width:1099px){
+  main{max-width:100%;padding:32px 24px 56px;}
+  .hero-price{font-size:clamp(1.4rem,3vw,2rem);}
+  .hero-cell{padding:20px 22px;}
+  .price-table td{padding:12px 12px;}
+  .td-chg{padding-right:12px;}
+  h1{font-size:clamp(1.6rem,4vw,2.6rem);}
+  header{padding:36px 20px 30px;}
+}
+
+/* ── Tablet nhỏ (600px – 767px) ── */
+@media(max-width:767px){
+  main{padding:24px 16px 48px;}
+  header{padding:28px 16px 22px;}
+  .hero-bar{grid-template-columns:1fr 1fr;gap:1px;}
+  .hero-cell{padding:16px 18px;}
+  .hero-price{font-size:clamp(1.2rem,4vw,1.6rem);}
+  .hero-label{font-size:.72rem;letter-spacing:.18em;}
+  .hero-change{font-size:.78rem;}
+  .price-table thead th{font-size:.72rem;padding:6px 10px 8px;}
+  .price-table td{padding:11px 10px;font-size:.82rem;}
+  .td-buy,.td-sell{font-size:.84rem;}
+  .brand-tag{width:28px;height:28px;font-size:.48rem;}
+  .sec-header h2{font-size:.9rem;}
+  .status-bar{gap:6px 16px;padding:8px 16px;font-size:.72rem;}
+  .section-divider{margin:32px 0 28px;}
+  /* Quick links 2 cột */
+  [style*="display:flex;flex-wrap:wrap;gap:10px;justify-content:center"]{
+    display:grid!important;
+    grid-template-columns:1fr 1fr;
+    gap:8px!important;
+    justify-content:unset!important;
+  }
+}
+
+/* ── Mobile (≤599px) ── */
+@media(max-width:599px){
+  main{padding:18px 12px 40px;}
+  header{padding:20px 12px 16px;}
+  h1{font-size:1.4rem;letter-spacing:.01em;}
+  h1 em{font-size:.9rem;letter-spacing:.06em;}
+  .masthead-date{font-size:.68rem;letter-spacing:.18em;margin-bottom:10px;}
+  .header-rule{margin-top:14px;}
+
+  /* Hero: 1 cột trên mobile */
+  .hero-bar{grid-template-columns:1fr;}
+  .hero-cell{padding:14px 16px;}
+  .hero-price{font-size:1.5rem;}
+  .hero-label{font-size:.7rem;letter-spacing:.14em;}
+
+  /* Bảng giá */
+  .price-table thead th{font-size:.68rem;padding:5px 8px 7px;}
+  .price-table td{padding:10px 8px;font-size:.8rem;}
+  .td-buy,.td-sell{font-size:.82rem;}
+  .td-chg{display:none;}
+  .brand-tag{width:26px;height:26px;font-size:.44rem;}
+  .price-name{font-size:.82rem;}
+
+  /* Section */
+  .sec-header{margin-bottom:10px;}
+  .sec-header h2{font-size:.82rem;letter-spacing:.04em;}
+  .unit-note{font-size:.68rem;margin-bottom:20px;}
+  .section-divider{margin:24px 0 20px;}
+  .status-bar{font-size:.68rem;gap:5px 12px;padding:8px 12px;}
+  .refresh-btn{padding:4px 10px;font-size:.68rem;}
+
+  /* Quick links: 1 cột */
+  [style*="display:flex;flex-wrap:wrap;gap:10px;justify-content:center"]{
+    display:grid!important;
+    grid-template-columns:1fr 1fr!important;
+    gap:7px!important;
+    justify-content:unset!important;
+  }
+
+  .silver-section{margin:-12px;padding:14px 12px;}
+  footer{padding:14px 16px 24px;font-size:.68rem;}
+}
+
+/* ── Mobile nhỏ (≤380px) ── */
+@media(max-width:380px){
+  main{padding:14px 8px 32px;}
+  h1{font-size:1.2rem;}
+  .hero-price{font-size:1.3rem;}
+  .price-table td{padding:9px 6px;font-size:.76rem;}
+  [style*="display:flex;flex-wrap:wrap;gap:10px;justify-content:center"]{
+    grid-template-columns:1fr!important;
+  }
+}
+
+/* ── TOP NAVBAR ── */
+.topnav{
+  position:sticky;top:0;z-index:200;
+  background:rgba(250,246,239,0.95);
+  backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);
+  border-bottom:1px solid var(--border);
+  display:flex;align-items:center;justify-content:space-between;
+  padding:0 24px;min-height:52px;flex-wrap:wrap;
+}
+.topnav-brand{
+  font-family:Helvetica,Arial,'Roboto',sans-serif;
+  font-weight:900;font-size:1rem;
+  color:var(--gold-deep);text-decoration:none;
+  display:flex;align-items:center;gap:8px;
+  padding:10px 0;flex-shrink:0;
+}
+.topnav-brand::before{
+  content:'';width:8px;height:8px;border-radius:50%;
+  background:var(--gold-bright);
+  box-shadow:0 0 8px rgba(212,160,23,.6);
+  display:inline-block;
+}
+.topnav-links{
+  display:flex;align-items:center;gap:4px;
+  flex:1;justify-content:flex-end;flex-wrap:wrap;
+}
+.topnav-link{
+  font-family:'Roboto',Helvetica,Arial,sans-serif;
+  color:#666;text-decoration:none;
+  font-size:.85rem;font-weight:500;
+  padding:7px 16px;border-radius:6px;
+  transition:all .2s;border:1px solid transparent;
+  white-space:nowrap;
+}
+.topnav-link:hover{color:var(--gold-deep);background:rgba(212,160,23,.08);border-color:var(--border);}
+.topnav-link.active{color:var(--gold-deep);background:rgba(212,160,23,.1);border-color:var(--border);}
+@media(max-width:540px){
+  .topnav{padding:0;flex-direction:column;align-items:stretch;min-height:unset;}
+  .topnav-brand{padding:11px 16px;border-bottom:1px solid var(--border);justify-content:center;}
+  .topnav-links{display:grid;grid-template-columns:1fr 1fr;gap:0;justify-content:unset;}
+  .topnav-link{text-align:center;border-radius:0;border:none;border-right:1px solid var(--border);padding:12px 8px;font-size:.82rem;}
+  .topnav-link:last-child{border-right:none;}
+}
+</style>
+</head>
+<body>
+<nav class="topnav">
+  <a class="topnav-brand" href="https://sgpho.com" target="_blank">sgpho.com</a>
+  <div class="topnav-links">
+    <a class="topnav-link" href="https://sgpho.com" target="_blank">🏠 sgpho.com</a>
+    <a class="topnav-link active" href="https://giavang.sgpho.com" target="_blank">💰 Giá Vàng</a>
+  </div>
+</nav>
+<div class="top-strip"></div>
+
+<header>
+  <div class="masthead-date" id="header-date">ĐANG TẢI…</div>
+  <h1>GIÁ VÀNG & BẠC TRONG NƯỚC<em>Cập nhật mỗi 60 giây</em></h1>
+  <div class="header-rule">
+    <span class="r-gold"></span>
+    <svg viewBox="0 0 24 24"><path d="M12 2l2.4 7.4H22l-6.2 4.5 2.4 7.4L12 17l-6.2 4.3 2.4-7.4L2 9.4h7.6z"/></svg>
+    <span class="r-gold" style="width:8px;flex:none;"></span>
+    <svg class="ico-silver" viewBox="0 0 24 24"><path d="M12 2l2.4 7.4H22l-6.2 4.5 2.4 7.4L12 17l-6.2 4.3 2.4-7.4L2 9.4h7.6z"/></svg>
+    <span class="r-silver"></span>
+  </div>
+</header>
+
+<div class="status-bar">
+  <div class="live-dot" id="dot"></div>
+  <span>Cập nhật lúc <strong id="ts">--:--:--</strong></span>
+  <span>·</span>
+  <span>Làm mới sau <span id="cd">60</span>s</span>
+  <span>·</span>
+  <button class="refresh-btn" id="refresh-btn" onclick="refreshAll()">
+    <svg viewBox="0 0 24 24"><path d="M17.65 6.35A7.958 7.958 0 0012 4c-4.42 0-8 3.58-8 8s3.58 8 8 8c3.73 0 6.84-2.55 7.73-6h-2.08A5.99 5.99 0 0112 18c-3.31 0-6-2.69-6-6s2.69-6 6-6c1.66 0 3.14.69 4.22 1.78L13 11h7V4l-2.35 2.35z"/></svg>
+    Làm mới ngay
+  </button>
+</div>
+
+<main>
+  <!-- QUICK LINKS -->
+  <div style="margin-bottom:36px;">
+    <div style="font-size:.6rem;letter-spacing:.28em;text-transform:uppercase;color:#888;text-align:center;margin-bottom:14px;">Xem giá tại các thương hiệu</div>
+    <div style="display:flex;flex-wrap:wrap;gap:10px;justify-content:center;">
+      <a href="https://sjc.com.vn/gia-vang-online" target="_blank" style="display:inline-flex;align-items:center;gap:8px;padding:10px 18px;border:1.5px solid #c0392b44;border-radius:6px;font-family:'Roboto',sans-serif;font-size:.74rem;letter-spacing:.06em;text-transform:uppercase;color:#8B0000;text-decoration:none;background:rgba(139,0,0,.04);transition:all .2s;">
+        <div style="width:20px;height:20px;border-radius:3px;background:linear-gradient(135deg,#8B0000,#c0392b);display:flex;align-items:center;justify-content:center;font-size:.45rem;font-weight:700;color:#fff;flex-shrink:0;">SJC</div>
+        Giá vàng SJC
+      </a>
+      <a href="https://giavang.doji.vn/" target="_blank" style="display:inline-flex;align-items:center;gap:8px;padding:10px 18px;border:1.5px solid #2980b944;border-radius:6px;font-family:'Roboto',sans-serif;font-size:.74rem;letter-spacing:.06em;text-transform:uppercase;color:#1a3a6b;text-decoration:none;background:rgba(41,128,185,.04);transition:all .2s;">
+        <div style="width:20px;height:20px;border-radius:3px;background:linear-gradient(135deg,#1a3a6b,#2980b9);display:flex;align-items:center;justify-content:center;font-size:.42rem;font-weight:700;color:#fff;flex-shrink:0;">DOJI</div>
+        Giá vàng DOJI
+      </a>
+      <a href="https://giavang.pnj.com.vn/" target="_blank" style="display:inline-flex;align-items:center;gap:8px;padding:10px 18px;border:1.5px solid #d4a01744;border-radius:6px;font-family:'Roboto',sans-serif;font-size:.74rem;letter-spacing:.06em;text-transform:uppercase;color:#7a5500;text-decoration:none;background:rgba(212,160,23,.04);transition:all .2s;">
+        <div style="width:20px;height:20px;border-radius:3px;background:linear-gradient(135deg,#7a5500,#d4a017);display:flex;align-items:center;justify-content:center;font-size:.42rem;font-weight:700;color:#fff;flex-shrink:0;">PNJ</div>
+        Giá vàng PNJ
+      </a>
+      <a href="https://baotinmanhhai.vn/gia-vang-hom-nay" target="_blank" style="display:inline-flex;align-items:center;gap:8px;padding:10px 18px;border:1.5px solid #4caf5044;border-radius:6px;font-family:'Roboto',sans-serif;font-size:.74rem;letter-spacing:.06em;text-transform:uppercase;color:#2d4a1e;text-decoration:none;background:rgba(76,175,80,.04);transition:all .2s;">
+        <div style="width:20px;height:20px;border-radius:3px;background:linear-gradient(135deg,#2d4a1e,#4caf50);display:flex;align-items:center;justify-content:center;font-size:.38rem;font-weight:700;color:#fff;flex-shrink:0;text-align:center;line-height:1.1;">BT</div>
+        Bảo Tín Mạnh Hải
+      </a>
+      <a href="https://phuquygroup.vn/" target="_blank" style="display:inline-flex;align-items:center;gap:8px;padding:10px 18px;border:1.5px solid #b8860b44;border-radius:6px;font-family:'Roboto',sans-serif;font-size:.74rem;letter-spacing:.06em;text-transform:uppercase;color:#7a5500;text-decoration:none;background:rgba(184,134,11,.04);transition:all .2s;">
+        <div style="width:20px;height:20px;border-radius:3px;background:linear-gradient(135deg,#7a5500,#b8860b);display:flex;align-items:center;justify-content:center;font-size:.38rem;font-weight:700;color:#fff;flex-shrink:0;text-align:center;line-height:1.1;">PQ</div>
+        Vàng Phú Quý
+      </a>
+      <a href="https://mihong.vn/gia-vang-trong-nuoc" target="_blank" style="display:inline-flex;align-items:center;gap:8px;padding:10px 18px;border:1.5px solid var(--gold);border-radius:6px;font-family:'Roboto',sans-serif;font-size:.74rem;letter-spacing:.06em;text-transform:uppercase;color:var(--gold-deep);text-decoration:none;background:rgba(212,160,23,.06);transition:all .2s;">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M19 19H5V5h7V3H5a2 2 0 00-2 2v14a2 2 0 002 2h14a2 2 0 002-2v-7h-2v7zM14 3v2h3.59l-9.83 9.83 1.41 1.41L19 6.41V10h2V3h-7z"/></svg>
+        Mi Hồng
+      </a>
+
+     <!-- <a href="https://vn.investing.com/crypto/bitcoin" target="_blank" style="display:inline-flex;align-items:center;gap:8px;padding:10px 18px;border:1.5px solid #f7931a44;border-radius:6px;font-family:'Roboto',sans-serif;font-size:.74rem;letter-spacing:.06em;text-transform:uppercase;color:#a05a00;text-decoration:none;background:rgba(247,147,26,.04);transition:all .2s;">
+        <div style="width:20px;height:20px;border-radius:3px;background:linear-gradient(135deg,#c87000,#f7931a);display:flex;align-items:center;justify-content:center;font-size:.38rem;font-weight:700;color:#fff;flex-shrink:0;">₿</div>
+        Giá Bitcoin
+      </a>-->
+      <a href="https://giabac.phuquygroup.vn/" target="_blank" style="display:inline-flex;align-items:center;gap:8px;padding:10px 18px;border:1.5px solid var(--silver);border-radius:6px;font-family:'Roboto',sans-serif;font-size:.74rem;letter-spacing:.06em;text-transform:uppercase;color:var(--silver-deep);text-decoration:none;background:rgba(122,143,166,.06);transition:all .2s;">
+        <div style="width:20px;height:20px;border-radius:3px;background:linear-gradient(135deg,#3a5068,#7a9fc0);display:flex;align-items:center;justify-content:center;font-size:.42rem;font-weight:700;color:#fff;flex-shrink:0;">PQ</div>
+        Bạc Phú Quý
+      </a>
+      
+      
+            <a href="https://www.vietcombank.com.vn/vi-VN/KHCN/Cong-cu-Tien-ich/Ty-gia" target="_blank" style="display:inline-flex;align-items:center;gap:8px;padding:10px 18px;border:1.5px solid #00573344;border-radius:6px;font-family:'Roboto',sans-serif;font-size:.74rem;letter-spacing:.06em;text-transform:uppercase;color:#004a2e;text-decoration:none;background:rgba(0,87,51,.04);transition:all .2s;">
+        <div style="width:20px;height:20px;border-radius:3px;background:linear-gradient(135deg,#004a2e,#00873d);display:flex;align-items:center;justify-content:center;font-size:.36rem;font-weight:700;color:#fff;flex-shrink:0;text-align:center;line-height:1.1;">VCB</div>
+        Tỷ giá Vietcombank
+      </a>
+    </div>
+  </div>
+
+  <!-- WORLD GOLD HERO -->
+  <div class="hero-bar">
+    <div class="hero-cell">
+      <div class="hero-label">Vàng thế giới (XAU/USD)</div>
+      <div class="hero-price" id="hw-price">— <sup>/ oz</sup></div>
+      <div class="hero-change flat" id="hw-change">—</div>
+    </div>
+    <div class="hero-cell">
+      <div class="hero-label">SJC 9999 · Hôm nay</div>
+      <div class="hero-price" id="hs-price">— <sup>đ/lượng</sup></div>
+      <div class="hero-change flat" id="hs-change">—</div>
+    </div>
+  </div>
+
+  <!-- GOLD TABLE -->
+  <div class="unit-note">Đơn vị: đồng / lượng &nbsp;·&nbsp; Nguồn: vang.today</div>
+  <div class="sec-header">
+    <h2>Bảng giá vàng trong nước</h2>
+    <span id="row-count"></span>
+  </div>
+  <table class="price-table" id="price-table">
+    <thead>
+      <tr>
+        <th>Loại vàng</th>
+        <th class="r">Mua vào</th>
+        <th class="r">Bán ra</th>
+        <th class="r">Biến động</th>
+      </tr>
+    </thead>
+    <tbody id="tbody">
+      <tr class="loader-row"><td colspan="4"><span class="spinner"></span>Đang tải dữ liệu…</td></tr>
+    </tbody>
+  </table>
+
+  <!-- DIVIDER -->
+  <div class="section-divider">
+    <span class="d-left"></span>
+    <div class="d-center">
+      <svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor" style="fill:var(--silver)"><path d="M12 2l2.4 7.4H22l-6.2 4.5 2.4 7.4L12 17l-6.2 4.3 2.4-7.4L2 9.4h7.6z"/></svg>
+      Giá bạc thế giới
+      <svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor" style="fill:var(--silver)"><path d="M12 2l2.4 7.4H22l-6.2 4.5 2.4 7.4L12 17l-6.2 4.3 2.4-7.4L2 9.4h7.6z"/></svg>
+    </div>
+    <span class="d-right"></span>
+  </div>
+
+  <!-- SILVER WORLD HERO -->
+  <div class="hero-bar" style="border-color:#c8d8e4;background:#c8d8e4;margin-bottom:16px;">
+    <div class="hero-cell" style="background:#eef4f8;">
+      <div class="hero-label" style="color:#888;">Bạc thế giới XAG/USD</div>
+      <div class="hero-price" id="hxag-usd" style="color:var(--silver-deep);">— <sup>/ oz</sup></div>
+      <div class="hero-change flat" id="hxag-chg">—</div>
+    </div>
+    <div class="hero-cell" style="background:#eef4f8;">
+      <div class="hero-label" style="color:#888;">Quy đổi VND · 1 lượng (37.5g)</div>
+      <div class="hero-price" id="hxag-vnd" style="color:var(--silver-deep);">— <sup>đ/lượng</sup></div>
+      <div class="hero-change flat" id="hxag-note" style="color:#777;font-weight:300;font-size:.72rem;">Tỷ giá × 0.8294 oz/lượng · ước tính</div>
+    </div>
+  </div>
+
+  <!-- SILVER HERO (Phu Quy) -->
+  <div class="hero-bar" style="border-color:var(--border-silver);background:var(--border-silver);margin-bottom:28px;">
+    <div class="hero-cell" style="background:#f4f8fb;">
+      <div class="hero-label" style="color:#888;">Bạc miếng Phú Quý 999 · Mua vào</div>
+      <div class="hero-price" id="hag-price" style="color:var(--silver-deep);">— <sup>đ/lượng</sup></div>
+      <div class="hero-change flat" id="hag-change" style="color:#777;font-weight:300;font-size:.72rem;">Nguồn: giabac.phuquygroup.vn</div>
+    </div>
+    <div class="hero-cell" style="background:#f4f8fb;">
+      <div class="hero-label" style="color:#888;">Bạc miếng Phú Quý 999 · Bán ra</div>
+      <div class="hero-price" id="hag-vnd" style="color:var(--silver-deep);">— <sup>đ/lượng</sup></div>
+      <div class="hero-change flat" id="hag-note" style="color:#777;font-weight:300;font-size:.72rem;">Đã bao gồm thuế GTGT</div>
+    </div>
+  </div>
+
+  <!-- SILVER TABLE -->
+  <div class="unit-note" style="color:#8a9aaa;">Đơn vị: đồng / lượng &nbsp;·&nbsp; Nguồn: giabac.phuquygroup.vn</div>
+
+  <div class="silver-status-bar">
+    <div class="silver-dot" id="silver-dot"></div>
+    <span>Bạc XAG · Cập nhật lúc <strong id="silver-ts">--:--:--</strong></span>
+    <a href="https://giabac.phuquygroup.vn/" target="_blank"
+       style="margin-left:auto;font-size:.6rem;letter-spacing:.12em;color:var(--silver);text-decoration:none;border:1px solid var(--border-silver);border-radius:3px;padding:3px 10px;">
+      ↗ Giá bạc Phú Quý
+    </a>
+  </div>
+
+  <div class="sec-header silver-header">
+    <h2>Chi tiết giá bạc thế giới</h2>
+    <span id="silver-row-count"></span>
+  </div>
+  <table class="price-table silver-table" id="silver-table">
+    <thead>
+      <tr>
+        <th>Kim loại</th>
+        <th class="r">Đơn vị</th>
+        <th class="r">Mua vào</th>
+        <th class="r">Bán ra</th>
+      </tr>
+    </thead>
+    <tbody id="silver-tbody">
+      <tr class="loader-row"><td colspan="4"><span class="spinner silver-spin"></span>Đang tải dữ liệu bạc…</td></tr>
+    </tbody>
+  </table>
+</main>
+
+<footer>
+  Tạo bởi <a href="https://sgpho.com" target="_blank">sgpho.com</a>
+  &nbsp;·&nbsp;
+  <a href="https://giavang.sgpho.com" target="_blank">giavang.sgpho.com</a>
+  &nbsp;·&nbsp;
+  Vàng: <a href="https://www.vang.today" target="_blank">vang.today</a>
+  &nbsp;·&nbsp;
+  Bạc: <a href="https://giabac.phuquygroup.vn/" target="_blank" class="footer-silver-link">Phú Quý Group</a>
+  &nbsp;·&nbsp; Chỉ mang tính tham khảo
+</footer>
+
+<script>
+const GOLD_API  = 'https://www.vang.today/api/prices';
+// frankfurter.app: free, no-key, CORS-friendly exchange rates
+const FX_API    = 'https://api.frankfurter.app/latest?from=USD&to=VND';
+const INTERVAL  = 60;
+
+// 1 lượng = 37.5g, 1 troy oz = 31.1035g  →  1 oz = 31.1035/37.5 lượng ≈ 0.82943 lượng
+const OZ_TO_LUONG = 31.1035 / 37.5;
+
+const BRAND = {
+  SJ: { label:'SJC',  cls:'brand-sjc'   },
+  DO: { label:'DOJI', cls:'brand-doji'  },
+  PQ: { label:'PNJ',  cls:'brand-pnj'   },
+  BT: { label:'BT',   cls:'brand-bt'    },
+  VI: { label:'VTT',  cls:'brand-sjc'   },
+  VN: { label:'VNG',  cls:'brand-other' },
+};
+
+function getBrand(key) {
+  for (const [p, b] of Object.entries(BRAND)) if (key.startsWith(p)) return b;
+  return { label:'—', cls:'brand-other' };
+}
+
+const fmtVND = n => Math.round(n).toLocaleString('vi-VN', { maximumFractionDigits:0 });
+const fmtUSD = n => '$' + n.toLocaleString('en-US', { minimumFractionDigits:2, maximumFractionDigits:2 });
+const fmtChg = (n, usd) => {
+  if (!n) return { text:'—', cls:'flat' };
+  const val = usd
+    ? (n >= 0 ? '+' + fmtUSD(n) : fmtUSD(n))
+    : (n >= 0 ? '+'+Math.round(n).toLocaleString('vi-VN',{maximumFractionDigits:0}) : Math.round(n).toLocaleString('vi-VN',{maximumFractionDigits:0}));
+  return { text: val + (usd ? '/oz' : ' đ'), cls: n > 0 ? 'up' : n < 0 ? 'down' : 'flat' };
+};
+
+let prevGold = null;
+let prevSilverData = null;
+let isFirstGold = true, isFirstSilver = true;
+let countdown = INTERVAL;
+
+function setDate() {
+  const now = new Date();
+  document.getElementById('header-date').textContent =
+    now.toLocaleDateString('vi-VN', { weekday:'long', year:'numeric', month:'long', day:'numeric' }).toUpperCase();
+}
+
+/* ───── GOLD (vang.today) ───── */
+async function fetchGold() {
+  try {
+    const res = await fetch(GOLD_API + '?_=' + Date.now());
+    if (!res.ok) throw new Error('HTTP ' + res.status);
+    const json = await res.json();
+    if (!json.success || !json.prices) throw new Error('Dữ liệu không hợp lệ');
+    renderGold(json.prices);
+    document.getElementById('dot').classList.remove('stale');
+    document.getElementById('ts').textContent = json.time || new Date().toLocaleTimeString('vi-VN');
+    prevGold = json.prices;
+    isFirstGold = false;
+  } catch(e) {
+    document.getElementById('dot').classList.add('stale');
+    if (isFirstGold) {
+      document.getElementById('tbody').innerHTML = `<tr class="loader-row"><td colspan="4">⚠ Lỗi: ${e.message}</td></tr>`;
+    }
+    console.error('Gold error:', e);
+  }
+}
+
+function renderGold(prices) {
+  const world = prices['XAUUSD'];
+  if (world) {
+    document.getElementById('hw-price').innerHTML = fmtUSD(world.buy) + ' <sup>/ oz</sup>';
+    const wc = fmtChg(world.change_buy, true);
+    const el = document.getElementById('hw-change');
+    el.textContent = wc.text; el.className = 'hero-change ' + wc.cls;
+  }
+
+  // ── Bạc thế giới XAG/USD (từ cùng API vàng) ──
+  const xag = prices['XAGUSD'];
+  if (xag && xag.buy) {
+    document.getElementById('hxag-usd').innerHTML = fmtUSD(xag.buy) + ' <sup>/ oz</sup>';
+    const xc = fmtChg(xag.change_buy, true);
+    const xel = document.getElementById('hxag-chg');
+    xel.textContent = xc.text; xel.className = 'hero-change ' + xc.cls;
+    // Ước tính VND: dùng tỷ lệ giá vàng SJC/XAU để suy ra tỷ giá USD/VND
+    const sjcRef = prices['SJL1L10'];
+    if (sjcRef && world && world.buy > 0) {
+      const usdVnd = (sjcRef.sell / 0.8294) / world.buy;
+      const vndPerLuong = Math.round(xag.buy * usdVnd * 0.8294);
+      document.getElementById('hxag-vnd').innerHTML = fmtVND(vndPerLuong) + ' <sup>đ/lượng</sup>';
+    }
+  }
+  const sjc = prices['SJL1L10'];
+  if (sjc) {
+    document.getElementById('hs-price').innerHTML = fmtVND(sjc.sell) + ' <sup>đ/lượng</sup>';
+    const sc = fmtChg(sjc.change_sell, false);
+    const el = document.getElementById('hs-change');
+    el.textContent = 'Bán: ' + sc.text; el.className = 'hero-change ' + sc.cls;
+  }
+  const domestic = Object.entries(prices).filter(([k,v]) => v.currency === 'VND');
+  document.getElementById('row-count').textContent = domestic.length + ' loại vàng';
+  const tbody = document.getElementById('tbody');
+  tbody.innerHTML = domestic.map(([key, item], idx) => {
+    const brand = getBrand(key);
+    const chg = fmtChg(item.change_sell || item.change_buy, false);
+    const prev = prevGold?.[key];
+    const changed = prev && (prev.buy !== item.buy || prev.sell !== item.sell);
+    const flashCls = (changed && !isFirstGold) ? 'flash-row' : '';
+    const animStyle = isFirstGold ? `animation-delay:${idx*35}ms` : '';
+    return `<tr class="${flashCls}" style="${animStyle}">
+      <td><div class="name-cell">
+        <div class="brand-tag ${brand.cls}">${brand.label}</div>
+        <span class="price-name">${item.name}</span>
+      </div></td>
+      <td class="td-buy">${item.buy ? fmtVND(item.buy) : '—'}</td>
+      <td class="td-sell">${item.sell ? fmtVND(item.sell) : '—'}</td>
+      <td class="td-chg ${chg.cls}">${chg.text}</td>
+    </tr>`;
+  }).join('') || '<tr class="loader-row"><td colspan="4">Không có dữ liệu</td></tr>';
+}
+
+/* ───── SILVER: Phú Quý endpoint (qua allorigins proxy) ───── */
+// Endpoint nhỏ gọn chứa đúng bảng giá bạc, không cần parse cả trang
+const SILVER_SRC = 'https://giabac.phuquygroup.vn/PhuQuyPrice/SilverPricePartial';
+const PROXY      = 'https://api.allorigins.win/get?url=';
+
+async function fetchSilver() {
+  const dot = document.getElementById('silver-dot');
+  try {
+    const url = PROXY + encodeURIComponent(SILVER_SRC) + '&_=' + Date.now();
+    const res = await fetch(url);
+    if (!res.ok) throw new Error('HTTP ' + res.status);
+    const json = await res.json();
+    if (!json.contents) throw new Error('Proxy trả về rỗng');
+    const rows = parseSilverHTML(json.contents);
+    if (!rows.length) throw new Error('Không tìm thấy dữ liệu trong bảng');
+    renderSilver(rows);
+    dot.classList.remove('stale');
+    document.getElementById('silver-ts').textContent = new Date().toLocaleTimeString('vi-VN');
+    isFirstSilver = false;
+  } catch(e) {
+    dot.classList.add('stale');
+    if (isFirstSilver) {
+      document.getElementById('silver-tbody').innerHTML =
+        `<tr class="loader-row"><td colspan="4">⚠ Lỗi tải giá bạc: ${e.message}</td></tr>`;
+    }
+    console.error('Silver error:', e);
+  }
+}
+
+function parseSilverHTML(html) {
+  const doc = new DOMParser().parseFromString(html, 'text/html');
+  const rows = [];
+  doc.querySelectorAll('table tr').forEach(tr => {
+    const cells = tr.querySelectorAll('td');
+    if (cells.length < 3) return;
+    const name = cells[0].textContent.trim();
+    const unit = cells[1].textContent.trim();
+    const buy  = cells[2].textContent.trim();
+    const sell = cells[3]?.textContent.trim() || '—';
+    // Bỏ qua header nhóm (ô không có giá số)
+    if (!buy.match(/\d/) || !name) return;
+    rows.push({ name, unit, buy, sell });
+  });
+  return rows;
+}
+
+function renderSilver(rows) {
+  // Hero: lấy dòng đầu (bạc miếng Phú Quý 1 lượng)
+  const hero = rows[0];
+  if (hero) {
+    const hPrice = document.getElementById('hag-price');
+    const hVnd   = document.getElementById('hag-vnd');
+    if (hPrice) hPrice.innerHTML = hero.buy + ' <sup>mua vào</sup>';
+    if (hVnd)   hVnd.innerHTML   = hero.sell + ' <sup>bán ra</sup>';
+  }
+
+  document.getElementById('silver-row-count').textContent = rows.length + ' sản phẩm · Phú Quý';
+
+  const prev = prevSilverData || [];
+  document.getElementById('silver-tbody').innerHTML = rows.map((item, idx) => {
+    const isPQ    = item.name.toUpperCase().includes('PHÚ QUÝ') || item.name.toUpperCase().includes('ĐỒNG BẠC');
+    const cls     = isPQ ? 'brand-pq' : 'brand-pq-other';
+    const label   = isPQ ? 'PQ' : 'KH';
+    const changed = prev[idx] && (prev[idx].buy !== item.buy || prev[idx].sell !== item.sell);
+    const flashCls   = (changed && !isFirstSilver) ? 'flash-row-silver' : '';
+    const animStyle  = isFirstSilver ? `animation-delay:${idx * 55}ms` : '';
+    return `<tr class="${flashCls}" style="${animStyle}">
+      <td><div class="name-cell">
+        <div class="brand-tag ${cls}">${label}</div>
+        <span class="price-name">${item.name}</span>
+      </div></td>
+      <td style="text-align:right;font-size:.75rem;color:#777;">${item.unit}</td>
+      <td class="td-buy">${item.buy}</td>
+      <td class="td-sell">${item.sell}</td>
+    </tr>`;
+  }).join('');
+
+  prevSilverData = rows;
+}
+
+/* ───── CONTROLS ───── */
+function refreshAll() {
+  countdown = INTERVAL;
+  document.getElementById('cd').textContent = countdown;
+  const btn = document.getElementById('refresh-btn');
+  btn.classList.add('spin');
+  Promise.all([fetchGold(), fetchSilver()]).then(() => btn.classList.remove('spin'));
+}
+
+setInterval(() => {
+  countdown--;
+  if (countdown <= 0) { countdown = INTERVAL; fetchGold(); fetchSilver(); }
+  document.getElementById('cd').textContent = countdown;
+}, 1000);
+
+// Init
+setDate();
+fetchGold();
+fetchSilver();
+</script>
+</body>
+</html>
